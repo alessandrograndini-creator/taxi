@@ -36,6 +36,9 @@ const tagl = () => Core.tagliando({turni: L('turni'), spese: L('spese'), ultimo:
 const tagTesto = g => g.mancano > 0 ? `mancano ${kmf(g.mancano)}` : g.mancano === 0 ? 'da fare ora' : `superato di ${kmf(-g.mancano)}`;
 function avvisoTagliando() { const g = tagl(), o = $('#avv'); o.hidden = !g?.mostra; o.innerHTML = g?.mostra ? `<span><b>⚠ Tagliando: ${tagTesto(g)}</b><br>Previsto a ${kmf(g.pross)}. Prenotalo.</span><button id="prog">Programmato</button>` : ''; }
 
+// Totale e numero di corse per metodo. I quattro dei pulsanti ci sono sempre, gli altri solo se usati.
+const riepilogo = l => l.length ? `<div class="met">${PAG.map((p, i) => { const c = l.filter(x => x.p === p); return i < 4 || c.length ? `<div${c.length ? '' : ' class="mut"'}><span><i style="background:var(${COL[i]})"></i>${p}</span><b>${eur(somma(c))}</b><small>${c.length} ${c.length === 1 ? 'corsa' : 'corse'}</small></div>` : ''; }).join('')}</div>` : '';
+
 /* Schermate */
 const rigaCorsa = (c, g) => `<button class="row" data-edit="corse:${esc(c.id)}"><span>${g ? dIt(c.d) + ' ' : ''}${c.t || (g ? '' : 'Senza ora')} <span class="mut">${c.p}</span></span><b>${eur(c.a)}</b></button>`;
 const ordina = l => l.sort((a, b) => (b.d + (b.t || '')).localeCompare(a.d + (a.t || '')) || b.upd - a.upd);
@@ -55,7 +58,7 @@ const giorno = () => `<div class="day"><button class="sec" data-sp="-1" aria-lab
 const V = {
   Oggi() {
     const l = ordina(L('corse').filter(c => c.d === S.day)), t = somma(l), g = goal(), T = turnoDi(S.day), k = T && calc(T);
-    return `<div class="col">${avvisi()}${giorno()}<p class="mut">Incasso ${S.day === oggi() ? 'di oggi' : 'del ' + dIt(S.day)}</p><div class="big">${eur(t)}</div><div class="bar"><i style="width:${Math.min(100, g ? t / g * 100 : 0)}%"></i></div><p class="mut">${l.length} corse. ${t >= g ? 'Obiettivo raggiunto' : `Mancano ${eur(g - t)} a ${eur(g, 0)}`}</p>
+    return `<div class="col">${avvisi()}${giorno()}<p class="mut">Incasso ${S.day === oggi() ? 'di oggi' : 'del ' + dIt(S.day)}</p><div class="big">${eur(t)}</div><div class="bar"><i style="width:${Math.min(100, g ? t / g * 100 : 0)}%"></i></div><p class="mut">${l.length} corse. ${t >= g ? 'Obiettivo raggiunto' : `Mancano ${eur(g - t)} a ${eur(g, 0)}`}</p>${riepilogo(l)}
 <button class="row" data-t="Turno"><span>Turno ${T ? esc(T.nome) : ''}</span><b>${T ? `${T.ini} - ${k.fine || '…'}` : 'Scegli'}</b></button>
 <div class="amt" id="amt">${S.buf || '0'} €</div><div class="pay">${PAG.slice(0, 4).map(p => `<button data-pay="${p}">${p}</button>`).join('')}</div><div class="keys">${[...'123456789,0⌫'].map(x => `<button data-k="${x}" ${x === '⌫' ? 'aria-label="Cancella"' : ''}>${x}</button>`).join('')}</div>
 <h2>Corse</h2><p class="mut">Tocca una corsa per correggerla o eliminarla.</p>${l.map(c => rigaCorsa(c)).join('') || '<p class="mut">Nessuna corsa in questo giorno.</p>'}</div>`;
